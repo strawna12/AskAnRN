@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask an RN — Health Clarity for Real Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #4A90B8;
+    --blue-light: #EAF4F9;
+    --blue-mid: #C8E4F0;
+    --sage: #7AAF8C;
+    --sage-light: #EDF5EF;
+    --sage-mid: #C2DEC9;
+    --cream: #FAF7F2;
+    --warm-white: #FFFFFF;
+    --sand: #F0EBE1;
+    --text-dark: #2A2F2B;
+    --text-mid: #4A5250;
+    --text-muted: #7A8480;
+    --border: #E2DDD6;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+    --radius-xl: 32px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--text-dark);
+    background: var(--cream);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,247,242,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+  }
+  .nav-inner {
+    max-width: 1080px; margin: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--sage); display: inline-block;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.88rem; font-weight: 500;
+    color: var(--text-mid); text-decoration: none;
+    letter-spacing: 0.01em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-cta {
+    background: var(--sage); color: #fff !important;
+    padding: 9px 20px; border-radius: 50px;
+    font-weight: 600 !important; font-size: 0.85rem !important;
+    transition: background 0.2s, transform 0.15s !important;
+  }
+  .nav-cta:hover { background: #629e76 !important; transform: translateY(-1px); }
+  .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+  .hamburger svg { width: 24px; height: 24px; stroke: var(--text-dark); }
+  .mobile-menu {
+    display: none; flex-direction: column;
+    background: var(--cream); border-top: 1px solid var(--border);
+    padding: 1.2rem 5%;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    padding: 0.7rem 0; font-size: 1rem; font-weight: 500;
+    color: var(--text-dark); text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu a:last-child { border-bottom: none; }
+  .mobile-menu .m-cta {
+    margin-top: 1rem;
+    background: var(--sage); color: #fff;
+    text-align: center; border-radius: 50px;
+    padding: 0.75rem; font-weight: 600;
+    border-bottom: none;
+  }
+
+  /* ── SHARED ── */
+  section { padding: 84px 5%; }
+  .section-inner { max-width: 1060px; margin: auto; }
+  .eyebrow {
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--sage);
+    margin-bottom: 0.75rem;
+  }
+  h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.2; font-weight: 400; }
+  h2 { font-family: var(--font-display); font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.25; font-weight: 400; }
+  h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; line-height: 1.3; }
+  .lead { font-size: 1.1rem; color: var(--text-mid); line-height: 1.75; max-width: 600px; }
+  .btn-primary {
+    display: inline-block;
+    background: var(--blue); color: #fff;
+    padding: 14px 30px; border-radius: 50px;
+    font-family: var(--font-body); font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { background: #3a7fa8; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,144,184,0.3); }
+  .btn-outline {
+    display: inline-block;
+    background: transparent; color: var(--blue);
+    padding: 13px 28px; border-radius: 50px;
+    font-family: var(--font-body); font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; border: 2px solid var(--blue-mid); cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .btn-sage {
+    display: inline-block;
+    background: var(--sage); color: #fff;
+    padding: 14px 30px; border-radius: 50px;
+    font-family: var(--font-body); font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-sage:hover { background: #629e76; transform: translateY(-2px); }
+
+  /* ── HERO ── */
+  #hero {
+    background: var(--warm-white);
+    padding: 90px 5% 80px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-blob {
+    position: absolute; top: -60px; right: -80px;
+    width: 480px; height: 480px; border-radius: 60% 40% 55% 45%;
+    background: var(--blue-light); opacity: 0.6;
+    pointer-events: none;
+  }
+  .hero-blob2 {
+    position: absolute; bottom: -40px; left: -60px;
+    width: 300px; height: 300px; border-radius: 45% 55% 40% 60%;
+    background: var(--sage-light); opacity: 0.5;
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1060px; margin: auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--sage-light); color: #4a7d5a;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em;
+    padding: 7px 16px; border-radius: 50px;
+    border: 1px solid var(--sage-mid); margin-bottom: 1.5rem;
+  }
+  .hero-badge .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sage); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+  .hero h1 { margin-bottom: 1.25rem; }
+  .hero h1 em { font-style: italic; color: var(--blue); }
+  .hero-sub { font-size: 1.1rem; color: var(--text-mid); margin-bottom: 2.2rem; max-width: 480px; line-height: 1.75; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-trust {
+    margin-top: 2rem;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .trust-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.83rem; color: var(--text-muted); font-weight: 500;
+  }
+  .trust-item svg { width: 16px; height: 16px; stroke: var(--sage); flex-shrink: 0; }
+  .hero-card {
+    background: var(--cream); border-radius: var(--radius-lg);
+    padding: 28px; border: 1px solid var(--border);
+    position: relative;
+  }
+  .hero-card-label {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+  }
+  .mini-service {
+    background: var(--warm-white); border-radius: var(--radius-md);
+    padding: 16px 20px; margin-bottom: 12px; border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .mini-service:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+  .mini-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: 1.1rem;
+  }
+  .mini-icon.blue { background: var(--blue-light); }
+  .mini-icon.sage { background: var(--sage-light); }
+  .mini-icon.sand { background: var(--sand); }
+  .mini-title { font-weight: 600; font-size: 0.88rem; color: var(--text-dark); }
+  .mini-price { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ── TRUST BANNER ── */
+  .trust-banner {
+    background: var(--sage); color: #fff;
+    padding: 20px 5%; text-align: center;
+    font-size: 0.9rem; font-weight: 500; line-height: 1.6;
+  }
+  .trust-banner strong { font-weight: 700; }
+
+  /* ── HOW I HELP ── */
+  #how { background: var(--cream); }
+  .how-intro { text-align: center; max-width: 580px; margin: 0 auto 3.5rem; }
+  .how-intro .lead { margin: 0.75rem auto 0; }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;
+  }
+  .step-card {
+    background: var(--warm-white); border-radius: var(--radius-lg);
+    padding: 30px 26px; border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: transform 0.22s, box-shadow 0.22s;
+  }
+  .step-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.09); }
+  .step-num {
+    font-family: var(--font-display); font-size: 3rem; font-weight: 400;
+    color: var(--blue-mid); line-height: 1; margin-bottom: 1rem;
+    position: absolute; top: 20px; right: 24px;
+  }
+  .step-icon-wrap {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--blue-light); display: flex; align-items: center;
+    justify-content: center; margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+  }
+  .step-card h3 { margin-bottom: 0.6rem; }
+  .step-card p { font-size: 0.93rem; color: var(--text-mid); line-height: 1.65; }
+
+  /* ── SERVICES ── */
+  #services { background: var(--warm-white); }
+  .services-intro { text-align: center; max-width: 580px; margin: 0 auto 3.5rem; }
+  .services-intro .lead { margin: 0.75rem auto 0; }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px;
+    align-items: start;
+  }
+  .service-card {
+    border-radius: var(--radius-xl); padding: 36px 32px;
+    border: 1.5px solid var(--border); position: relative;
+    overflow: hidden; transition: transform 0.22s, box-shadow 0.22s;
+  }
+  .service-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px rgba(0,0,0,0.1); }
+  .service-card.blue-card { background: var(--blue-light); border-color: var(--blue-mid); }
+  .service-card.sage-card { background: var(--sage-light); border-color: var(--sage-mid); }
+  .service-card.sand-card { background: var(--sand); border-color: #ddd5c5; }
+  .service-card.featured {
+    background: var(--blue); border-color: var(--blue);
+    color: #fff;
+  }
+  .featured-badge {
+    display: inline-block; background: rgba(255,255,255,0.25);
+    color: #fff; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 50px; margin-bottom: 1.2rem;
+  }
+  .service-icon {
+    font-size: 1.8rem; margin-bottom: 1.1rem; display: block;
+  }
+  .service-card h3 { margin-bottom: 0.4rem; font-size: 1.35rem; }
+  .service-duration {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; opacity: 0.65; margin-bottom: 1.1rem;
+  }
+  .service-card p { font-size: 0.93rem; line-height: 1.7; margin-bottom: 1.4rem; opacity: 0.85; }
+  .service-features { list-style: none; margin-bottom: 2rem; }
+  .service-features li {
+    font-size: 0.87rem; padding: 5px 0;
+    display: flex; align-items: flex-start; gap: 9px; opacity: 0.9;
+  }
+  .service-features li::before {
+    content: '✓'; font-weight: 700; flex-shrink: 0;
+    color: var(--sage); margin-top: 1px;
+  }
+  .featured .service-features li::before { color: rgba(255,255,255,0.8); }
+  .service-price {
+    font-family: var(--font-display); font-size: 2.4rem;
+    font-weight: 400; line-height: 1; margin-bottom: 1.6rem;
+  }
+  .service-price span { font-family: var(--font-body); font-size: 0.9rem; opacity: 0.65; font-weight: 400; }
+  .btn-white {
+    display: block; text-align: center;
+    background: #fff; color: var(--blue); padding: 13px 24px; border-radius: 50px;
+    font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+    text-decoration: none; transition: background 0.2s, transform 0.15s;
+  }
+  .btn-white:hover { background: rgba(255,255,255,0.88); transform: translateY(-1px); }
+  .btn-book {
+    display: block; text-align: center;
+    padding: 13px 24px; border-radius: 50px;
+    font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+    text-decoration: none; border: 2px solid currentColor;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .blue-card .btn-book { color: var(--blue); }
+  .blue-card .btn-book:hover { background: rgba(74,144,184,0.1); transform: translateY(-1px); }
+  .sage-card .btn-book { color: #4a7d5a; }
+  .sage-card .btn-book:hover { background: rgba(122,175,140,0.1); transform: translateY(-1px); }
+  .sand-card .btn-book { color: #8a7a60; }
+  .sand-card .btn-book:hover { background: rgba(138,122,96,0.1); transform: translateY(-1px); }
+
+  /* ── WHO THIS IS FOR ── */
+  #who { background: var(--cream); }
+  .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .who-copy h2 { margin-bottom: 1rem; }
+  .who-copy .lead { margin-bottom: 2rem; }
+  .audience-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .audience-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--warm-white); border-radius: var(--radius-md);
+    padding: 16px 20px; border: 1px solid var(--border);
+  }
+  .audience-emoji { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+  .audience-title { font-weight: 600; font-size: 0.93rem; color: var(--text-dark); }
+  .audience-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+  .who-visual {
+    background: var(--blue-light); border-radius: var(--radius-xl);
+    padding: 36px; border: 1px solid var(--blue-mid);
+  }
+  .quote-block { position: relative; padding-left: 20px; margin-bottom: 1.5rem; }
+  .quote-block::before {
+    content: '';
+    position: absolute; left: 0; top: 4px; bottom: 4px;
+    width: 3px; border-radius: 2px; background: var(--blue);
+  }
+  .quote-text {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.15rem; line-height: 1.6; color: var(--text-dark);
+  }
+  .quote-att { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.5rem; font-weight: 500; }
+
+  /* ── WHAT I CAN / CAN'T ── */
+  #scope { background: var(--warm-white); }
+  .scope-intro { text-align: center; max-width: 560px; margin: 0 auto 3.5rem; }
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .scope-card { border-radius: var(--radius-lg); padding: 32px; }
+  .scope-card.can { background: var(--sage-light); border: 1.5px solid var(--sage-mid); }
+  .scope-card.cant { background: #fff5f5; border: 1.5px solid #ffd5d5; }
+  .scope-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.4rem;
+  }
+  .scope-head h3 { font-size: 1.2rem; }
+  .scope-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .scope-icon.green { background: var(--sage-mid); }
+  .scope-icon.red { background: #ffd5d5; }
+  .scope-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .scope-list li { font-size: 0.9rem; display: flex; gap: 10px; align-items: flex-start; color: var(--text-mid); line-height: 1.5; }
+  .scope-list li .mark { font-weight: 700; flex-shrink: 0; font-size: 1rem; }
+  .can .mark { color: var(--sage); }
+  .cant .mark { color: #e05c5c; }
+  .emergency-box {
+    margin-top: 2.5rem; background: #fff4e5;
+    border: 1.5px solid #f5c97a; border-radius: var(--radius-md);
+    padding: 20px 24px; text-align: center;
+    font-size: 0.9rem; color: #7a5a20;
+  }
+  .emergency-box strong { font-weight: 700; color: #5a3a00; }
+
+  /* ── ABOUT ── */
+  #about { background: var(--cream); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 60px; align-items: start; }
+  .about-photo-wrap { position: relative; }
+  .about-photo {
+    width: 100%; border-radius: var(--radius-xl);
+    background: linear-gradient(145deg, var(--blue-light), var(--sage-light));
+    aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+  }
+  .photo-placeholder {
+    text-align: center;
+    font-family: var(--font-display); font-size: 1.1rem;
+    color: var(--text-muted); font-style: italic; padding: 2rem;
+  }
+  .photo-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .about-badge {
+    position: absolute; bottom: -18px; right: -10px;
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .about-badge .ab-icon { font-size: 1.4rem; }
+  .ab-text { font-size: 0.78rem; }
+  .ab-title { font-weight: 700; color: var(--text-dark); }
+  .ab-sub { color: var(--text-muted); }
+  .about-copy { padding-top: 0.5rem; }
+  .about-copy .eyebrow { margin-bottom: 0.5rem; }
+  .about-copy h2 { margin-bottom: 1.2rem; }
+  .about-copy p { color: var(--text-mid); margin-bottom: 1.1rem; font-size: 0.97rem; line-height: 1.75; }
+  .about-creds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.8rem; }
+  .cred-tag {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 50px; padding: 7px 16px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-mid);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .cred-tag .cdot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+
+  /* ── FAQ ── */
+  #faq { background: var(--warm-white); }
+  .faq-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 60px; align-items: start; }
+  .faq-sticky { position: sticky; top: 90px; }
+  .faq-sticky h2 { margin-bottom: 1rem; }
+  .faq-sticky .lead { font-size: 0.97rem; margin-bottom: 2rem; }
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    overflow: hidden; background: var(--cream);
+  }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 22px; background: none; border: none; cursor: pointer;
+    font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+    color: var(--text-dark); text-align: left; gap: 16px;
+    transition: background 0.15s;
+  }
+  .faq-q:hover { background: var(--sand); }
+  .faq-arrow {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--border); color: var(--text-mid);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: transform 0.25s, background 0.2s;
+    font-size: 0.85rem;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); background: var(--blue-mid); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.25s;
+    font-size: 0.9rem; color: var(--text-mid); line-height: 1.7;
+    padding: 0 22px;
+  }
+  .faq-item.open .faq-a { max-height: 300px; padding: 0 22px 20px; }
+
+  /* ── BOOKING / CTA ── */
+  #contact { background: var(--cream); }
+  .cta-card {
+    background: var(--blue); border-radius: var(--radius-xl);
+    padding: 60px; text-align: center; color: #fff;
+    position: relative; overflow: hidden;
+  }
+  .cta-card::before {
+    content: '';
+    position: absolute; top: -80px; right: -60px;
+    width: 340px; height: 340px;
+    border-radius: 50%; background: rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .cta-card h2 { color: #fff; margin-bottom: 1rem; max-width: 580px; margin-left: auto; margin-right: auto; }
+  .cta-card p { opacity: 0.85; max-width: 520px; margin: 0 auto 2.5rem; font-size: 1.05rem; line-height: 1.7; }
+  .cta-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .contact-info {
+    display: flex; justify-content: center; gap: 36px; margin-top: 3.5rem;
+    flex-wrap: wrap;
+  }
+  .contact-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.9rem; color: var(--text-mid);
+  }
+  .contact-item svg { width: 18px; height: 18px; stroke: var(--sage); flex-shrink: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--text-dark); color: rgba(255,255,255,0.7);
+    padding: 48px 5% 36px;
+  }
+  .footer-inner { max-width: 1060px; margin: auto; }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 32px; padding-bottom: 36px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .footer-brand .logo {
+    font-family: var(--font-display); font-size: 1.4rem; color: #fff;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;
+  }
+  .footer-brand .logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sage); display: inline-block; }
+  .footer-brand p { font-size: 0.85rem; max-width: 240px; line-height: 1.65; }
+  .footer-links { display: flex; gap: 64px; flex-wrap: wrap; }
+  .footer-col h4 { color: #fff; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .footer-col ul a { font-size: 0.85rem; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul a:hover { color: #fff; }
+  .footer-bottom { padding-top: 28px; }
+  .disclaimer-box {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-md); padding: 18px 22px;
+    font-size: 0.78rem; line-height: 1.65; color: rgba(255,255,255,0.5);
+    margin-bottom: 1.5rem;
+  }
+  .disclaimer-box strong { color: rgba(255,255,255,0.75); }
+  .footer-legal { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; }
+  .footer-legal-links { display: flex; gap: 20px; }
+  .footer-legal-links a { color: rgba(255,255,255,0.45); text-decoration: none; transition: color 0.2s; }
+  .footer-legal-links a:hover { color: rgba(255,255,255,0.8); }
+
+  /* ── TAGLINE STRIP ── */
+  .tagline-strip {
+    background: var(--sand); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 14px 5%; text-align: center;
+    font-family: var(--font-display); font-style: italic;
+    font-size: 1.05rem; color: var(--text-muted);
+    letter-spacing: 0.01em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .hamburger { display: block; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-card { display: none; }
+    .who-grid { grid-template-columns: 1fr; }
+    .who-visual { display: none; }
+    .scope-grid { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-photo { aspect-ratio: 3/2; max-width: 380px; }
+    .faq-layout { grid-template-columns: 1fr; }
+    .faq-sticky { position: static; }
+    .footer-top { flex-direction: column; }
+    .footer-links { gap: 40px; }
+    .cta-card { padding: 44px 28px; }
+  }
+
+  @media (max-width: 600px) {
+    section { padding: 60px 5%; }
+    .hero-btns { flex-direction: column; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    .contact-info { flex-direction: column; align-items: center; gap: 14px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .footer-links { flex-direction: column; gap: 28px; }
+  }
+
+  /* ── SCROLL ANIMATION ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      <span class="dot"></span>Ask an RN
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact" class="nav-cta">Book a Call</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#how" onclick="toggleMenu()">How It Works</a>
+    <a href="#services" onclick="toggleMenu()">Services</a>
+    <a href="#who" onclick="toggleMenu()">Who It's For</a>
+    <a href="#about" onclick="toggleMenu()">About</a>
+    <a href="#faq" onclick="toggleMenu()">FAQ</a>
+    <a href="#contact" class="m-cta" onclick="toggleMenu()">Book a Clarity Call</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-blob"></div>
+  <div class="hero-blob2"></div>
+  <div class="hero-inner">
+    <div class="hero reveal">
+      <div class="hero-badge">
+        <span class="pulse"></span>
+        Registered Nurse — RN, BSN
+      </div>
+      <h1>Confused after a<br><em>doctor visit?</em><br>Ask an RN.</h1>
+      <p class="hero-sub">You left the appointment with a stack of instructions and more questions than answers. I help you make sense of it all — so you can feel confident, prepared, and in control of your health.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn-primary">Book a Clarity Call</a>
+        <a href="#services" class="btn-outline">See Services</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Licensed RN
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          HIPAA Aware
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Telehealth Sessions
+        </div>
+      </div>
+    </div>
+    <div class="hero-card reveal">
+      <div class="hero-card-label">Services at a glance</div>
+      <div class="mini-service">
+        <div class="mini-icon blue">⚡</div>
+        <div>
+          <div class="mini-title">Quick Clarity Call</div>
+          <div class="mini-price">20–30 min &nbsp;·&nbsp; $49</div>
+        </div>
+      </div>
+      <div class="mini-service">
+        <div class="mini-icon sage">🗺️</div>
+        <div>
+          <div class="mini-title">New Diagnosis Game Plan</div>
+          <div class="mini-price">60 min &nbsp;·&nbsp; $129</div>
+        </div>
+      </div>
+      <div class="mini-service">
+        <div class="mini-icon sand">📋</div>
+        <div>
+          <div class="mini-title">Caregiver Binder Setup</div>
+          <div class="mini-price">Full package &nbsp;·&nbsp; $249</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BANNER -->
+<div class="trust-banner">
+  <strong>Not a diagnosis. Not a prescription. Not a replacement for your doctor.</strong> Ask an RN is health education, organization, and preparation — done right alongside you.
+</div>
+
+<!-- TAGLINE STRIP -->
+<div class="tagline-strip">"Like having a knowledgeable friend in nursing — one who actually has time to explain things."</div>
+
+<!-- HOW I HELP -->
+<section id="how">
+  <div class="section-inner">
+    <div class="how-intro reveal">
+      <p class="eyebrow">How It Works</p>
+      <h2>You ask. I explain.<br>You leave feeling ready.</h2>
+      <p class="lead">Healthcare can feel overwhelming. I meet you where you are — and walk you through it in plain English.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <span class="step-num">1</span>
+        <div class="step-icon-wrap">📅</div>
+        <h3>Book Your Session</h3>
+        <p>Choose the service that fits your situation. Schedule online in minutes. No referral needed, no waiting room.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">2</span>
+        <div class="step-icon-wrap">💬</div>
+        <h3>We Talk It Through</h3>
+        <p>We meet by phone or video. Bring your discharge papers, lab results, medication list — whatever's confusing you. I listen first.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">3</span>
+        <div class="step-icon-wrap">📝</div>
+        <h3>You Get a Clear Plan</h3>
+        <p>Leave with a written summary, a list of questions to ask your provider, and the confidence to advocate for yourself.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">4</span>
+        <div class="step-icon-wrap">🤝</div>
+        <h3>Your Team Stays in the Loop</h3>
+        <p>I help you communicate better with your doctors — not replace them. Think of me as your translator and your prep coach.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <div class="services-intro reveal">
+      <p class="eyebrow">Services &amp; Pricing</p>
+      <h2>Choose what fits your needs</h2>
+      <p class="lead">Every session is personalized, confidential, and judgment-free. You'll always know exactly what to expect.</p>
+    </div>
+    <div class="services-grid">
+      <!-- Service 1 -->
+      <div class="service-card blue-card reveal">
+        <span class="service-icon">⚡</span>
+        <h3>Quick Clarity Call</h3>
+        <div class="service-duration">20–30 Minutes</div>
+        <p>You have a specific question — and you need a clear answer right now. This call is for moments when you just need someone to explain things in plain English.</p>
+        <ul class="service-features">
+          <li>Understand doctor instructions or lab results</li>
+          <li>Review symptoms to watch for</li>
+          <li>Clarify a medication or dosage</li>
+          <li>Know when to call your provider back</li>
+          <li>Leave with a short action list</li>
+        </ul>
+        <div class="service-price">$49 <span>per session</span></div>
+        <a href="#contact" class="btn-book">Book This Call →</a>
+      </div>
+      <!-- Service 2 (featured) -->
+      <div class="service-card featured reveal">
+        <div class="featured-badge">Most Popular</div>
+        <span class="service-icon">🗺️</span>
+        <h3>New Diagnosis Game Plan</h3>
+        <div class="service-duration">60 Minutes</div>
+        <p>Just received a diagnosis and feeling overwhelmed? This session helps you understand what it means, build a care roadmap, and walk into your next appointment feeling prepared.</p>
+        <ul class="service-features">
+          <li>Explain your diagnosis in clear terms</li>
+          <li>Build a personalized medication list</li>
+          <li>Create a symptom tracker together</li>
+          <li>Draft questions for your specialist</li>
+          <li>Outline next steps and care priorities</li>
+        </ul>
+        <div class="service-price">$129 <span>per session</span></div>
+        <a href="#contact" class="btn-white">Book This Session →</a>
+      </div>
+      <!-- Service 3 -->
+      <div class="service-card sand-card reveal">
+        <span class="service-icon">📋</span>
+        <h3>Caregiver Binder Setup</h3>
+        <div class="service-duration">Full Package</div>
+        <p>Are you managing care for a parent or loved one? I help you build the complete care binder so nothing falls through the cracks — even in a crisis.</p>
+        <ul class="service-features">
+          <li>Full medication list with schedules</li>
+          <li>Provider contact directory</li>
+          <li>Medical history summary</li>
+          <li>Appointment log &amp; upcoming visits</li>
+          <li>Emergency information sheet</li>
+          <li>Questions to ask at each appointment</li>
+        </ul>
+        <div class="service-price">$249 <span>full package</span></div>
+        <a href="#contact" class="btn-book">Get Started →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO THIS IS FOR -->
+<section id="who">
+  <div class="section-inner">
+    <div class="who-grid">
+      <div class="who-copy reveal">
+        <p class="eyebrow">Who This Is For</p>
+        <h2>You don't have to figure this out alone.</h2>
+        <p class="lead">Ask an RN is for anyone who has ever walked out of a medical appointment still feeling lost — and needed someone safe to ask.</p>
+        <ul class="audience-list">
+          <li class="audience-item">
+            <span class="audience-emoji">🩺</span>
+            <div>
+              <div class="audience-title">Newly diagnosed patients</div>
+              <div class="audience-desc">Processing a new diagnosis and trying to understand what it means for your life</div>
+            </div>
+          </li>
+          <li class="audience-item">
+            <span class="audience-emoji">❓</span>
+            <div>
+              <div class="audience-title">Confused after a doctor visit</div>
+              <div class="audience-desc">You nodded along in the office but didn't catch half of what was said</div>
+            </div>
+          </li>
+          <li class="audience-item">
+            <span class="audience-emoji">👨‍👩‍👧</span>
+            <div>
+              <div class="audience-title">Adult children caring for aging parents</div>
+              <div class="audience-desc">Coordinating care from a distance and managing multiple providers</div>
+            </div>
+          </li>
+          <li class="audience-item">
+            <span class="audience-emoji">🔄</span>
+            <div>
+              <div class="audience-title">People managing chronic illness</div>
+              <div class="audience-desc">Living with ongoing conditions and needing ongoing support to stay organized</div>
+            </div>
+          </li>
+          <li class="audience-item">
+            <span class="audience-emoji">🏥</span>
+            <div>
+              <div class="audience-title">Recently discharged from the hospital</div>
+              <div class="audience-desc">Home with a thick packet of instructions and no idea what to do first</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="who-visual reveal">
+        <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.5rem;">What people say</p>
+        <div class="quote-block">
+          <p class="quote-text">"I left my cardiologist appointment with no idea what 'elevated BNP' meant or why it mattered. My RN walked me through the whole picture in 30 minutes. I finally felt like I understood my own heart."</p>
+          <p class="quote-att">— Maria T., 58, heart failure patient</p>
+        </div>
+        <div class="quote-block">
+          <p class="quote-text">"My mom has six doctors and twelve medications. The Caregiver Binder changed everything. Now I can walk into any ER and hand them a single page."</p>
+          <p class="quote-att">— David K., adult caregiver</p>
+        </div>
+        <div class="quote-block">
+          <p class="quote-text">"I was so nervous after my Type 2 diabetes diagnosis. We went through everything together — I showed up to my next appointment with a list of real questions and actually understood the answers."</p>
+          <p class="quote-att">— Sandra L., newly diagnosed</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT I CAN / CAN'T -->
+<section id="scope">
+  <div class="section-inner">
+    <div class="scope-intro reveal">
+      <p class="eyebrow">Transparency First</p>
+      <h2>What I can — and can't — do for you</h2>
+      <p class="lead" style="margin:0.75rem auto 0">I believe in being completely honest about what this service is. No gray areas.</p>
+    </div>
+    <div class="scope-grid">
+      <div class="scope-card can reveal">
+        <div class="scope-head">
+          <div class="scope-icon green">✅</div>
+          <h3>What Ask an RN <em>can</em> do</h3>
+        </div>
+        <ul class="scope-list">
+          <li><span class="mark">✓</span> Help you understand test results, diagnoses, and medical terms in plain English</li>
+          <li><span class="mark">✓</span> Review and organize your medication list</li>
+          <li><span class="mark">✓</span> Help you prepare thoughtful questions for your provider</li>
+          <li><span class="mark">✓</span> Walk through discharge instructions and care plans</li>
+          <li><span class="mark">✓</span> Help you track symptoms and identify patterns to share with your doctor</li>
+          <li><span class="mark">✓</span> Provide health education about your condition</li>
+          <li><span class="mark">✓</span> Help organize caregiving information and medical records</li>
+          <li><span class="mark">✓</span> Support you in becoming a better advocate for yourself</li>
+        </ul>
+      </div>
+      <div class="scope-card cant reveal">
+        <div class="scope-head">
+          <div class="scope-icon red">🚫</div>
+          <h3>What Ask an RN <em>cannot</em> do</h3>
+        </div>
+        <ul class="scope-list">
+          <li><span class="mark">✗</span> Diagnose any illness, symptom, or condition</li>
+          <li><span class="mark">✗</span> Prescribe, recommend, or adjust medications</li>
+          <li><span class="mark">✗</span> Act as a substitute for your doctor, nurse practitioner, or specialist</li>
+          <li><span class="mark">✗</span> Provide treatment for any medical condition</li>
+          <li><span class="mark">✗</span> Provide mental health therapy or counseling</li>
+          <li><span class="mark">✗</span> Respond to medical emergencies — always call 911</li>
+          <li><span class="mark">✗</span> Provide legal or insurance advice</li>
+          <li><span class="mark">✗</span> Access your medical records without your sharing them directly</li>
+        </ul>
+      </div>
+    </div>
+    <div class="emergency-box reveal">
+      🚨 <strong>If you are experiencing a medical emergency, call 911 or go to your nearest emergency room immediately.</strong><br>
+      Ask an RN is not an emergency service and cannot provide urgent medical care.
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-photo-wrap reveal">
+        <div class="about-photo">
+          <div class="photo-placeholder">
+            <span class="icon">👩‍⚕️</span>
+            <em>Your photo here</em><br>
+            <span style="font-size:0.8rem;font-family:var(--font-body)">Replace with a warm, professional headshot</span>
+          </div>
+        </div>
+        <div class="about-badge">
+          <div class="ab-icon">🏥</div>
+          <div class="ab-text">
+            <div class="ab-title">Registered Nurse</div>
+            <div class="ab-sub">RN, BSN &nbsp;·&nbsp; [State] Licensed</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-copy reveal">
+        <p class="eyebrow">About the Founder</p>
+        <h2>Hi, I'm [Your Name].</h2>
+        <p>After [X] years as a registered nurse, I noticed the same thing over and over: patients leaving appointments more confused than when they arrived. They had diagnoses they didn't understand, medication lists they couldn't navigate, and questions they'd forgotten to ask the moment they sat in that chair.</p>
+        <p>The healthcare system is incredible — and incredibly overwhelming. Doctors and nurses are doing their best, but there's rarely enough time in a visit to make sure everything truly landed. That gap is exactly where I work.</p>
+        <p>Ask an RN was built on one simple belief: <strong>you deserve to understand your own health.</strong> Not in medical jargon. Not in a rush. In plain language, at your pace, with someone who has time for your questions.</p>
+        <p>I've worked in [specialties — e.g., cardiac care, med-surg, ICU, home health] and I bring that experience to every conversation. Whether you're navigating a new diagnosis, managing a parent's care, or just trying to make sense of a confusing lab result, I'm here.</p>
+        <div class="about-creds">
+          <div class="cred-tag"><span class="cdot"></span> RN, BSN</div>
+          <div class="cred-tag"><span class="cdot"></span> [X]+ Years Clinical Experience</div>
+          <div class="cred-tag"><span class="cdot"></span> Telehealth Certified</div>
+          <div class="cred-tag"><span class="cdot"></span> [Specialty Certification]</div>
+          <div class="cred-tag"><span class="cdot"></span> Licensed in [State]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-inner">
+    <div class="faq-layout">
+      <div class="faq-sticky reveal">
+        <p class="eyebrow">Common Questions</p>
+        <h2>FAQ</h2>
+        <p class="lead">Have a question that isn't here? Reach out — I'm happy to chat before you book.</p>
+        <a href="#contact" class="btn-sage" style="margin-top:0.5rem;text-align:center;display:inline-block">Get in Touch</a>
+      </div>
+      <div class="faq-list reveal">
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            Is this a replacement for my doctor?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">Absolutely not — and that's by design. Ask an RN is meant to work alongside your healthcare team, not replace them. I help you understand, prepare, and organize, so that when you do see your doctor, the time you have together is more productive. I'll never discourage you from seeing a provider or following your doctor's advice.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            Will you tell me what's wrong with me?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">No — and that's an important distinction. Diagnosing is outside the scope of this service. What I can do is help you understand a diagnosis you've already received, make sense of test results, and help you know what questions to ask your doctor about your symptoms. If you describe symptoms to me, my job is to help you understand what to watch for and when to call your provider — not to interpret them as a diagnosis.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            How does a session work?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">After booking, you'll get a confirmation with a secure video or phone link. Before we meet, I'll ask you to share any relevant documents you want to go over — discharge papers, lab results, medication lists, whatever you have. During the session, we talk through everything at your pace. Afterward, I'll follow up with a written summary of key takeaways and a list of questions to bring to your next appointment.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            Is this covered by insurance?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">Currently, Ask an RN sessions are not billed through insurance and are not covered by Medicare or Medicaid. Sessions are self-pay. Some clients use their FSA or HSA funds — check with your plan administrator, as health education services may qualify. Receipts are available upon request.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            Is my information kept private?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">Yes. I take your privacy seriously. All sessions are conducted on secure, encrypted platforms. I will never share your health information with a third party without your explicit consent. While I am not a covered HIPAA entity in the traditional sense, I apply HIPAA-aligned privacy practices to everything I do.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            What if I need more time than the session allows?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">If you find yourself needing more support, we can book additional sessions or discuss an arrangement that fits your needs. I'd rather give you the time and care you actually need than rush through something important. Just reach out and we'll figure it out together.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            What do I need to have ready before my session?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">Come as you are — there's no wrong way to show up. That said, the more you can share, the more useful our time will be. If you have them, bring: discharge paperwork, recent lab results, your current medication list (including doses), a list of your healthcare providers, and any specific questions or concerns you want to address. Don't worry if you don't have all of this — we'll work with whatever you have.</div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(this)">
+            Do you offer sessions in Spanish or other languages?
+            <span class="faq-arrow">▾</span>
+          </button>
+          <div class="faq-a">Please reach out to discuss language needs. [Update this section based on your own language capabilities or interpreter arrangements.]</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="cta-card reveal">
+      <p class="eyebrow" style="color:rgba(255,255,255,0.7)">Ready to Get Clarity?</p>
+      <h2>You deserve to understand your own health.</h2>
+      <p>Book a session and leave with real answers, a clear plan, and the confidence to take the next step in your care.</p>
+      <div class="cta-buttons">
+        <a href="/client-chat.html" class="btn-white">Book a Clarity Call — $49</a>
+        <a href="#services" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4)">View All Services</a>
+      </div>
+    </div>
+    <div class="contact-info">
+      <div class="contact-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+        hello@askanrn.com
+      </div>
+      <div class="contact-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        (000) 000-0000
+      </div>
+      <div class="contact-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Mon–Fri, 9am–6pm EST
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo"><span class="dot"></span>Ask an RN</div>
+        <p>Health clarity for real people. We help you understand, organize, and prepare — in plain English.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#services">Quick Clarity Call — $49</a></li>
+            <li><a href="#services">New Diagnosis Game Plan — $129</a></li>
+            <li><a href="#services">Caregiver Binder Setup — $249</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Navigate</h4>
+          <ul>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#who">Who It's For</a></li>
+            <li><a href="#scope">What I Can Do</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Book a Session</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="disclaimer-box">
+        <strong>Important Disclaimer:</strong> Ask an RN provides health education, care organization, and appointment preparation services only. Ask an RN does not diagnose, prescribe, treat, or replace your healthcare provider or any licensed medical professional. The information shared during sessions is for educational and organizational purposes and does not constitute medical advice. Always consult your physician or qualified healthcare provider regarding medical decisions, changes to your treatment, or any health concerns. <strong>If you are experiencing a medical emergency, call 911 or go to your nearest emergency room immediately.</strong>
+      </div>
+      <div class="footer-legal">
+        <span>© 2025 Ask an RN. All rights reserved.</span>
+        <div class="footer-legal-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Disclaimer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  const m = document.getElementById('mobileMenu');
+  m.classList.toggle('open');
+}
+
+function toggleFAQ(btn) {
+  const item = btn.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 0.07 + 's';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
