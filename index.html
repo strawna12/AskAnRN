@@ -569,6 +569,83 @@
   /* ── SCROLL ANIMATION ── */
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
   .reveal.visible { opacity: 1; transform: none; }
+  /* ── CHAT PRICING SECTION ── */
+  #chat-pricing { background: var(--cream); }
+  .pricing-toggle {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 0 auto 3rem;
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 50px; padding: 4px; width: fit-content;
+  }
+  .ptoggle-btn {
+    padding: 9px 24px; border-radius: 50px; border: none; cursor: pointer;
+    font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
+    color: var(--text-muted); background: transparent; transition: all 0.2s;
+  }
+  .ptoggle-btn.active { background: var(--blue); color: #fff; }
+  .pass-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px; margin-bottom: 2rem;
+  }
+  .pass-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    padding: 28px 24px; border: 1.5px solid var(--border);
+    text-align: center; position: relative; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .pass-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.09); }
+  .pass-card.popular { border-color: var(--sage); border-width: 2px; }
+  .pass-popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--sage); color: #fff; font-size: 0.7rem; font-weight: 700;
+    padding: 3px 14px; border-radius: 50px; letter-spacing: 0.06em; white-space: nowrap;
+  }
+  .pass-icon { font-size: 1.6rem; margin-bottom: 0.75rem; display: block; }
+  .pass-name { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.25rem; }
+  .pass-minutes { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-bottom: 1rem; }
+  .pass-price { font-family: var(--font-display); font-size: 2rem; color: var(--text-dark); line-height: 1; margin-bottom: 0.2rem; }
+  .pass-per { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+  .pass-features { list-style: none; text-align: left; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 7px; }
+  .pass-features li { font-size: 0.82rem; color: var(--text-mid); display: flex; gap: 8px; align-items: flex-start; }
+  .pass-features li::before { content: '✓'; color: var(--sage); font-weight: 700; flex-shrink: 0; }
+  .btn-pass {
+    display: block; width: 100%; text-align: center;
+    background: var(--sage-light); color: #3d6b4a;
+    border: 1.5px solid var(--sage-mid); border-radius: 50px;
+    padding: 11px; font-family: var(--font-body); font-weight: 700;
+    font-size: 0.85rem; text-decoration: none; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-pass:hover { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .pass-card.popular .btn-pass { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .pass-card.popular .btn-pass:hover { opacity: 0.85; }
+  .payg-strip {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 24px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; margin-top: 2rem;
+  }
+  .payg-left { display: flex; align-items: center; gap: 16px; }
+  .payg-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .payg-title { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+  .payg-desc { font-size: 0.85rem; color: var(--text-muted); }
+  .payg-price { font-family: var(--font-display); font-size: 1.8rem; color: var(--blue); white-space: nowrap; }
+  .payg-price span { font-family: var(--font-body); font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+  .hours-note {
+    background: var(--blue-light); border: 1px solid var(--blue-mid);
+    border-radius: var(--radius-md); padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.85rem; color: #1a5a7a; margin-top: 1.5rem;
+  }
+  .hours-note .hn-icon { font-size: 1.1rem; flex-shrink: 0; }
+  .pricing-panels > div { display: none; }
+  .pricing-panels > div.active { display: block; }
+  @media (max-width: 600px) {
+    .pass-grid { grid-template-columns: 1fr 1fr; }
+    .payg-strip { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 420px) {
+    .pass-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -581,10 +658,10 @@
     </a>
     <ul class="nav-links">
       <li><a href="#how">How It Works</a></li>
-      <li><a href="#services">Services</a></li>
+      <li><a href="#chat-pricing">Live Chat</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#faq">FAQ</a></li>
-      <li><a href="#contact" class="nav-cta">Book a Call</a></li>
+      <li><a href="/client-chat.html" class="nav-cta">💬 Chat Now</a></li>
     </ul>
     <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
@@ -600,7 +677,7 @@
     <a href="#who" onclick="toggleMenu()">Who It's For</a>
     <a href="#about" onclick="toggleMenu()">About</a>
     <a href="#faq" onclick="toggleMenu()">FAQ</a>
-    <a href="#contact" class="m-cta" onclick="toggleMenu()">Book a Clarity Call</a>
+    <a href="/client-chat.html" class="m-cta" onclick="toggleMenu()">💬 Chat with an RN Now</a>
   </div>
 </nav>
 
@@ -617,9 +694,10 @@
       <h1>Confused after a<br><em>doctor visit?</em><br>Ask an RN.</h1>
       <p class="hero-sub">You left the appointment with a stack of instructions and more questions than answers. I help you make sense of it all — so you can feel confident, prepared, and in control of your health.</p>
       <div class="hero-btns">
-        <a href="#contact" class="btn-primary">Book a Clarity Call</a>
-        <a href="#services" class="btn-outline">See Services</a>
+        <a href="/client-chat.html" class="btn-primary">💬 Chat with an RN now</a>
+        <a href="#contact" class="btn-outline">📞 Book a Phone Call</a>
       </div>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.75rem;">Prefer to type? Chat is available right now — no phone needed.</p>
       <div class="hero-trust">
         <div class="trust-item">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -637,6 +715,22 @@
     </div>
     <div class="hero-card reveal">
       <div class="hero-card-label">Services at a glance</div>
+      <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);padding:4px 0 6px">💬 Live Chat</div>
+      <div class="mini-service" style="cursor:pointer" onclick="location.href='/client-chat.html'">
+        <div class="mini-icon sage">💬</div>
+        <div>
+          <div class="mini-title">Chat with an RN now</div>
+          <div class="mini-price">Pay as you go &nbsp;·&nbsp; $1.50/min</div>
+        </div>
+      </div>
+      <div class="mini-service" onclick="location.href='/client-chat.html'" style="cursor:pointer">
+        <div class="mini-icon blue">📅</div>
+        <div>
+          <div class="mini-title">Chat Pass</div>
+          <div class="mini-price">From $35 &nbsp;·&nbsp; minutes never expire</div>
+        </div>
+      </div>
+      <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);padding:10px 0 6px">📞 Phone &amp; Video</div>
       <div class="mini-service">
         <div class="mini-icon blue">⚡</div>
         <div>
@@ -716,11 +810,10 @@
       <p class="lead">Every session is personalized, confidential, and judgment-free. You'll always know exactly what to expect.</p>
     </div>
     <div class="services-grid">
-      <!-- Service 1 -->
       <div class="service-card blue-card reveal">
         <span class="service-icon">⚡</span>
         <h3>Quick Clarity Call</h3>
-        <div class="service-duration">20–30 Minutes</div>
+        <div class="service-duration">20–30 Minutes · Phone or Video</div>
         <p>You have a specific question — and you need a clear answer right now. This call is for moments when you just need someone to explain things in plain English.</p>
         <ul class="service-features">
           <li>Understand doctor instructions or lab results</li>
@@ -732,13 +825,12 @@
         <div class="service-price">$49 <span>per session</span></div>
         <a href="#contact" class="btn-book">Book This Call →</a>
       </div>
-      <!-- Service 2 (featured) -->
       <div class="service-card featured reveal">
         <div class="featured-badge">Most Popular</div>
         <span class="service-icon">🗺️</span>
         <h3>New Diagnosis Game Plan</h3>
-        <div class="service-duration">60 Minutes</div>
-        <p>Just received a diagnosis and feeling overwhelmed? This session helps you understand what it means, build a care roadmap, and walk into your next appointment feeling prepared.</p>
+        <div class="service-duration">60 Minutes · Phone or Video</div>
+        <p>Just received a diagnosis and feeling overwhelmed? This session helps you understand what it means, build a care roadmap, and walk into your next appointment prepared.</p>
         <ul class="service-features">
           <li>Explain your diagnosis in clear terms</li>
           <li>Build a personalized medication list</li>
@@ -749,7 +841,6 @@
         <div class="service-price">$129 <span>per session</span></div>
         <a href="#contact" class="btn-white">Book This Session →</a>
       </div>
-      <!-- Service 3 -->
       <div class="service-card sand-card reveal">
         <span class="service-icon">📋</span>
         <h3>Caregiver Binder Setup</h3>
@@ -766,6 +857,145 @@
         <div class="service-price">$249 <span>full package</span></div>
         <a href="#contact" class="btn-book">Get Started →</a>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE CHAT PRICING -->
+<section id="chat-pricing">
+  <div class="section-inner">
+    <div class="services-intro reveal">
+      <p class="eyebrow">Live Chat with an RN</p>
+      <h2>Real answers by text — no phone needed</h2>
+      <p class="lead">Prefer to type? Our live chat connects you with a real RN during business hours. Buy a pass or just pay as you go — your choice.</p>
+    </div>
+
+    <!-- Toggle -->
+    <div class="pricing-toggle reveal">
+      <button class="ptoggle-btn active" onclick="showPanel('passes', this)">Chat Passes</button>
+      <button class="ptoggle-btn" onclick="showPanel('payg', this)">Pay As You Go</button>
+    </div>
+
+    <div class="pricing-panels">
+
+      <!-- PASSES PANEL -->
+      <div class="active" id="panel-passes">
+        <div class="pass-grid reveal">
+
+          <div class="pass-card">
+            <span class="pass-icon">💬</span>
+            <div class="pass-name">Starter</div>
+            <div class="pass-minutes">30 chat minutes</div>
+            <div class="pass-price">$35</div>
+            <div class="pass-per">$1.17 / min · never expires</div>
+            <ul class="pass-features">
+              <li>30 minutes of live RN chat</li>
+              <li>Use across multiple sessions</li>
+              <li>Mon–Fri, 9am–5pm EST</li>
+              <li>Session summary included</li>
+            </ul>
+            <a href="/client-chat.html" class="btn-pass">Get Started →</a>
+          </div>
+
+          <div class="pass-card">
+            <span class="pass-icon">💬</span>
+            <div class="pass-name">Standard</div>
+            <div class="pass-minutes">60 chat minutes</div>
+            <div class="pass-price">$60</div>
+            <div class="pass-per">$1.00 / min · never expires</div>
+            <ul class="pass-features">
+              <li>60 minutes of live RN chat</li>
+              <li>Use across multiple sessions</li>
+              <li>Mon–Fri, 9am–5pm EST</li>
+              <li>Session summary included</li>
+            </ul>
+            <a href="/client-chat.html" class="btn-pass">Get Started →</a>
+          </div>
+
+          <div class="pass-card popular">
+            <div class="pass-popular-badge">Best Value</div>
+            <span class="pass-icon">📅</span>
+            <div class="pass-name">Week Pass</div>
+            <div class="pass-minutes">5 days unlimited chat</div>
+            <div class="pass-price">$149</div>
+            <div class="pass-per">Mon–Fri during business hours</div>
+            <ul class="pass-features">
+              <li>Unlimited chat for 5 business days</li>
+              <li>Ideal for new diagnoses or discharge week</li>
+              <li>Mon–Fri, 9am–5pm EST</li>
+              <li>Daily session summaries</li>
+            </ul>
+            <a href="/client-chat.html" class="btn-pass">Get This Pass →</a>
+          </div>
+
+          <div class="pass-card">
+            <span class="pass-icon">🗓️</span>
+            <div class="pass-name">Month Pass</div>
+            <div class="pass-minutes">30 days unlimited chat</div>
+            <div class="pass-price">$299</div>
+            <div class="pass-per">Mon–Fri during business hours</div>
+            <ul class="pass-features">
+              <li>Unlimited chat for 30 calendar days</li>
+              <li>Great for chronic illness management</li>
+              <li>Mon–Fri, 9am–5pm EST</li>
+              <li>Weekly summary emails</li>
+            </ul>
+            <a href="/client-chat.html" class="btn-pass">Get This Pass →</a>
+          </div>
+
+        </div>
+
+        <div class="hours-note reveal">
+          <span class="hn-icon">🕘</span>
+          <div><strong>Business hours:</strong> Monday–Friday, 9am–5pm EST. Chat passes never expire — use your minutes whenever you need them during business hours. Unlimited passes are active for the duration of your pass period.</div>
+        </div>
+      </div>
+
+      <!-- PAY AS YOU GO PANEL -->
+      <div id="panel-payg" style="display:none">
+        <div class="payg-strip reveal">
+          <div class="payg-left">
+            <div class="payg-icon">⚡</div>
+            <div>
+              <div class="payg-title">Pay-as-you-go live chat</div>
+              <div class="payg-desc">No commitment. Start a chat, pay for exactly the time you use. Billed at the end of your session. Minimum 5 minutes.</div>
+            </div>
+          </div>
+          <div>
+            <div class="payg-price">$1.50 <span>/ minute</span></div>
+            <a href="/client-chat.html" class="btn-sage" style="display:block;text-align:center;margin-top:10px;padding:10px 20px;font-size:0.85rem">Start Chat →</a>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:1.5rem" class="reveal">
+          <div style="background:var(--white);border-radius:var(--radius-md);padding:18px;border:1px solid var(--border);text-align:center">
+            <div style="font-size:1.3rem;margin-bottom:6px">⏱️</div>
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:3px">5 min</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">$7.50 minimum</div>
+          </div>
+          <div style="background:var(--white);border-radius:var(--radius-md);padding:18px;border:1px solid var(--border);text-align:center">
+            <div style="font-size:1.3rem;margin-bottom:6px">⏱️</div>
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:3px">15 min</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">$22.50</div>
+          </div>
+          <div style="background:var(--white);border-radius:var(--radius-md);padding:18px;border:1px solid var(--border);text-align:center">
+            <div style="font-size:1.3rem;margin-bottom:6px">⏱️</div>
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:3px">30 min</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">$45.00</div>
+          </div>
+          <div style="background:var(--sage-light);border-radius:var(--radius-md);padding:18px;border:1px solid var(--sage-mid);text-align:center">
+            <div style="font-size:1.3rem;margin-bottom:6px">💡</div>
+            <div style="font-weight:700;font-size:0.88rem;color:#3d6b4a;margin-bottom:3px">Save with a pass</div>
+            <div style="font-size:0.78rem;color:#4a7d5a">Passes start at $1.00/min</div>
+          </div>
+        </div>
+
+        <div class="hours-note reveal" style="margin-top:1.5rem">
+          <span class="hn-icon">🕘</span>
+          <div><strong>Business hours:</strong> Monday–Friday, 9am–5pm EST. Card is charged at the end of your session. Secured by Stripe.</div>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
@@ -1012,8 +1242,8 @@
       <h2>You deserve to understand your own health.</h2>
       <p>Book a session and leave with real answers, a clear plan, and the confidence to take the next step in your care.</p>
       <div class="cta-buttons">
-        <a href="/client-chat.html" class="btn-white">Book a Clarity Call — $49</a>
-        <a href="#services" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4)">View All Services</a>
+        <a href="/client-chat.html" class="btn-white">💬 Chat with an RN now</a>
+        <a href="#contact" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4)">📞 Book a Phone Call</a>
       </div>
     </div>
     <div class="contact-info">
@@ -1080,6 +1310,12 @@
 </footer>
 
 <script>
+function showPanel(panel, btn) {
+  document.querySelectorAll('.pricing-panels > div').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.ptoggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + panel).style.display = 'block';
+  btn.classList.add('active');
+}
 function toggleMenu() {
   const m = document.getElementById('mobileMenu');
   m.classList.toggle('open');
