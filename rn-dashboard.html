@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask an RN — Nurse Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<style>
+  :root {
+    --blue:#4A90B8;--blue-light:#EAF4F9;--blue-mid:#C8E4F0;
+    --sage:#7AAF8C;--sage-light:#EDF5EF;--sage-mid:#C2DEC9;
+    --cream:#FAF7F2;--sand:#F0EBE1;
+    --text-dark:#2A2F2B;--text-mid:#4A5250;--text-muted:#7A8480;
+    --border:#E2DDD6;--white:#FFFFFF;
+    --red:#E05C5C;--amber:#E8A020;--green:#4CAF7A;
+    --sidebar:#1E2A24;
+    --font-display:'DM Serif Display',Georgia,serif;
+    --font-body:'DM Sans',system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:#F4F1EC;color:var(--text-dark);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+  /* LOGIN */
+  .login-screen{flex:1;display:flex;align-items:center;justify-content:center;background:var(--cream)}
+  .login-card{background:var(--white);border-radius:20px;padding:44px;border:1px solid var(--border);max-width:380px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,0.08)}
+  .login-card h2{font-family:var(--font-display);font-size:1.6rem;margin-bottom:6px}
+  .login-card p{font-size:0.88rem;color:var(--text-muted);margin-bottom:28px}
+  .login-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--font-body);font-size:0.95rem;background:var(--cream);color:var(--text-dark);margin-bottom:14px;transition:border-color 0.2s}
+  .login-input:focus{outline:none;border-color:var(--blue);background:var(--white)}
+  .login-btn{width:100%;background:var(--sage);color:#fff;border:none;border-radius:10px;padding:13px;font-family:var(--font-body);font-weight:700;font-size:0.95rem;cursor:pointer;transition:opacity 0.2s}
+  .login-btn:hover{opacity:0.85}
+  .login-error{color:var(--red);font-size:0.82rem;margin-top:8px;min-height:18px}
+
+  /* TOP BAR */
+  .topbar{background:var(--sidebar);color:#fff;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .topbar-logo{font-family:var(--font-display);font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .topbar-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--sage)}
+  .topbar-right{display:flex;align-items:center;gap:18px}
+  .status-pill{display:flex;align-items:center;gap:7px;font-size:0.78rem;font-weight:600;padding:5px 14px;border-radius:50px;cursor:pointer;transition:opacity 0.2s}
+  .status-pill.online{background:rgba(76,175,122,0.2);color:#6dd49a}
+  .status-pill.offline{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5)}
+  .status-dot{width:7px;height:7px;border-radius:50%}
+  .status-pill.online .status-dot{background:#6dd49a;animation:blink 2s infinite}
+  .status-pill.offline .status-dot{background:rgba(255,255,255,0.3)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+  .topbar-stat{font-size:0.78rem;color:rgba(255,255,255,0.55)}
+  .topbar-stat strong{color:#fff;font-weight:600}
+  .topbar-avatar{width:32px;height:32px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;cursor:pointer}
+
+  /* MAIN */
+  .main{display:flex;flex:1;overflow:hidden}
+
+  /* QUEUE */
+  .queue-panel{width:280px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+  .queue-header{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .queue-header h3{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)}
+  .queue-count{background:var(--blue);color:#fff;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:50px}
+  .queue-list{flex:1;overflow-y:auto;padding:8px}
+  .queue-item{padding:12px 14px;border-radius:10px;cursor:pointer;margin-bottom:4px;border:1.5px solid transparent;transition:all 0.15s;position:relative}
+  .queue-item:hover{background:var(--cream)}
+  .queue-item.active{background:var(--blue-light);border-color:var(--blue-mid)}
+  .queue-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .q-name{font-size:0.88rem;font-weight:600;color:var(--text-dark)}
+  .q-badge{font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:50px}
+  .q-badge.live{background:rgba(76,175,122,0.15);color:#2e7d52}
+  .q-preview{font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+  .q-meta{display:flex;align-items:center;justify-content:space-between}
+  .q-timer{font-size:0.75rem;font-weight:600;color:var(--text-mid);font-variant-numeric:tabular-nums}
+  .q-earnings{font-size:0.75rem;font-weight:700;color:var(--green)}
+  .q-unread{position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:0.65rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .empty-queue{padding:24px 16px;text-align:center;color:var(--text-muted);font-size:0.85rem}
+  .empty-queue .eq-icon{font-size:2rem;margin-bottom:8px}
+
+  /* CHAT AREA */
+  .chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .chat-tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;gap:4px;overflow-x:auto;flex-shrink:0}
+  .chat-tab{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:2.5px solid transparent;font-size:0.82rem;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;transition:color 0.15s,border-color 0.15s;flex-shrink:0}
+  .chat-tab:hover{color:var(--text-dark)}
+  .chat-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .tab-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .no-session{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.9rem;text-align:center;padding:40px}
+  .no-session .ns-icon{font-size:2.5rem;margin-bottom:12px}
+
+  .chat-window{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .chat-client-bar{background:var(--white);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .client-info{display:flex;align-items:center;gap:12px}
+  .client-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0}
+  .client-name{font-size:0.9rem;font-weight:600;color:var(--text-dark)}
+  .client-sub{font-size:0.75rem;color:var(--text-muted)}
+  .session-stats{display:flex;align-items:center;gap:20px}
+  .stat-box{text-align:right}
+  .stat-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600}
+  .stat-val{font-size:1.1rem;font-weight:700;color:var(--text-dark);font-variant-numeric:tabular-nums}
+  .stat-val.money{color:var(--green)}
+
+  .messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .msg{display:flex;gap:10px;max-width:78%}
+  .msg.rn{flex-direction:row-reverse;align-self:flex-end}
+  .msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;margin-top:2px}
+  .msg.client .msg-avatar{background:var(--blue-light);color:var(--blue)}
+  .msg.rn .msg-avatar{background:var(--sage-light);color:#3d6b4a}
+  .msg-bubble{padding:10px 14px;border-radius:16px;font-size:0.87rem;line-height:1.55;white-space:pre-wrap}
+  .msg.client .msg-bubble{background:var(--white);border:1px solid var(--border);color:var(--text-dark);border-top-left-radius:4px}
+  .msg.rn .msg-bubble{background:var(--sage);color:#fff;border-top-right-radius:4px}
+  .msg-time{font-size:0.68rem;color:var(--text-muted);margin-top:4px;text-align:right}
+  .msg.client .msg-time{text-align:left}
+  .msg-inner{display:flex;flex-direction:column}
+  .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:td 1.2s infinite}
+  .dots span:nth-child(2){animation-delay:0.2s}.dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes td{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-4px);opacity:1}}
+
+  .quick-replies{padding:0 20px 10px;display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+  .qr-btn{background:var(--white);border:1px solid var(--border);border-radius:50px;padding:6px 14px;font-size:0.78rem;font-weight:500;color:var(--text-mid);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+  .qr-btn:hover{background:var(--blue-light);border-color:var(--blue-mid);color:var(--blue)}
+  .compose-bar{background:var(--white);border-top:1px solid var(--border);padding:12px 16px;display:flex;align-items:flex-end;gap:10px;flex-shrink:0}
+  .compose-input{flex:1;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-family:var(--font-body);font-size:0.88rem;color:var(--text-dark);resize:none;background:var(--cream);transition:border-color 0.2s;line-height:1.5;min-height:42px;max-height:120px;overflow-y:auto}
+  .compose-input:focus{outline:none;border-color:var(--blue);background:var(--white)}
+  .compose-input::placeholder{color:var(--text-muted)}
+  .send-btn{width:42px;height:42px;border-radius:12px;background:var(--sage);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;transition:opacity 0.2s,transform 0.15s;flex-shrink:0}
+  .send-btn:hover{opacity:0.85;transform:scale(1.05)}
+
+  /* STATS PANEL */
+  .stats-panel{width:220px;background:var(--white);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+  .stats-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+  .stats-section h4{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:12px}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .stat-row-label{font-size:0.8rem;color:var(--text-mid)}
+  .stat-row-val{font-size:0.9rem;font-weight:700;color:var(--text-dark)}
+  .stat-row-val.green{color:var(--green)}
+  .stat-row-val.blue{color:var(--blue)}
+  .earnings-big{text-align:center;padding:8px 0}
+  .earnings-num{font-family:var(--font-display);font-size:2rem;color:var(--green);line-height:1}
+  .earnings-sub{font-size:0.72rem;color:var(--text-muted);margin-top:4px}
+  .note-area{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:var(--font-body);font-size:0.78rem;color:var(--text-dark);resize:none;background:var(--cream);min-height:80px;line-height:1.5}
+  .note-area:focus{outline:none;border-color:var(--blue)}
+  .payment-failed-banner{background:#fff0f0;border:1px solid #ffd5d5;border-radius:8px;padding:10px 12px;font-size:0.78rem;color:var(--red);margin-top:8px;display:none}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <h2>Nurse Dashboard</h2>
+    <p>Enter your dashboard password to continue.</p>
+    <input type="password" class="login-input" id="passwordInput" placeholder="Dashboard password" onkeydown="if(event.key==='Enter')login()" />
+    <button class="login-btn" onclick="login()">Sign In</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD (hidden until logged in) -->
+<div id="dashboardWrap" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+
+  <div class="topbar">
+    <div class="topbar-logo"><span class="dot"></span>Ask an RN — Dashboard</div>
+    <div class="topbar-right">
+      <div class="topbar-stat">Today: <strong id="todayEarn">$0.00</strong></div>
+      <div class="topbar-stat">Active: <strong id="activeCount">0</strong></div>
+      <div class="status-pill online" id="statusPill" onclick="toggleStatus()">
+        <span class="status-dot"></span><span id="statusLabel">Available</span>
+      </div>
+      <div class="topbar-avatar">RN</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- QUEUE -->
+    <div class="queue-panel">
+      <div class="queue-header">
+        <h3>Sessions</h3>
+        <span class="queue-count" id="queueCount">0</span>
+      </div>
+      <div class="queue-list" id="queueList">
+        <div class="empty-queue" id="emptyQueue">
+          <div class="eq-icon">💬</div>
+          <div>No active sessions.<br>Clients will appear here when they connect.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT AREA -->
+    <div class="chat-area">
+      <div class="chat-tabs" id="chatTabs"></div>
+      <div id="noSession" class="no-session">
+        <div><div class="ns-icon">👩‍⚕️</div>Select a session from the queue to start chatting.</div>
+      </div>
+      <div id="chatWindows"></div>
+    </div>
+
+    <!-- STATS PANEL -->
+    <div class="stats-panel">
+      <div class="stats-section">
+        <h4>Today's Earnings</h4>
+        <div class="earnings-big">
+          <div class="earnings-num" id="totalEarned">$0.00</div>
+          <div class="earnings-sub">across all sessions</div>
+        </div>
+      </div>
+      <div class="stats-section">
+        <h4>Session Stats</h4>
+        <div class="stat-row"><span class="stat-row-label">Active now</span><span class="stat-row-val blue" id="statActive">0</span></div>
+        <div class="stat-row"><span class="stat-row-label">Completed today</span><span class="stat-row-val" id="statCompleted">0</span></div>
+        <div class="stat-row"><span class="stat-row-label">Rate / min</span><span class="stat-row-val green">$1.50</span></div>
+      </div>
+      <div class="stats-section">
+        <h4>Session Notes</h4>
+        <textarea class="note-area" id="sessionNotes" placeholder="Private notes (not visible to client)..." onblur="saveNote()"></textarea>
+        <div class="payment-failed-banner" id="paymentFailed">⚠️ Payment failed for a session. Check Stripe dashboard.</div>
+      </div>
+      <div class="stats-section">
+        <h4>Quick Actions</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          <button class="qr-btn" style="text-align:left;border-radius:8px" onclick="sendSummary()">📋 Send session summary</button>
+          <button class="qr-btn" style="text-align:left;border-radius:8px" onclick="loadEarnings()">💰 Refresh earnings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RATE_CPM  = 1.50;
+let socket;
+let nursePassword = '';
+let isOnline      = true;
+let activeSession = null;
+
+// sessions map: sessionId → { name, topic, email, startedAt, secs, earned, messages[] }
+const sessions = new Map();
+const timers   = new Map();
+
+// ── Login ─────────────────────────────────────────────────
+function login() {
+  const pw = document.getElementById('passwordInput').value;
+  if (!pw) return;
+
+  socket = io({ path: '/socket.io' });
+
+  socket.on('connect', () => {
+    socket.emit('nurse:join', { password: pw });
+  });
+
+  socket.on('auth:error', () => {
+    document.getElementById('loginError').textContent = 'Incorrect password. Try again.';
+    socket.disconnect();
+  });
+
+  socket.on('nurse:sessions', (existingSessions) => {
+    nursePassword = pw;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboardWrap').style.display = 'flex';
+    existingSessions.forEach(s => addSession(s.sessionId, s));
+    loadEarnings();
+    bindSocketEvents();
+  });
+}
+
+function bindSocketEvents() {
+  socket.on('client:connected', ({ sessionId, name, startedAt }) => {
+    addSession(sessionId, { name, startedAt: new Date(startedAt), status: 'active' });
+    socket.emit('nurse:join-session', { sessionId });
+  });
+
+  socket.on('client:disconnected', ({ sessionId, name }) => {
+    const s = sessions.get(sessionId);
+    if (s) {
+      const msg = `[${name} disconnected]`;
+      addMsgToSession(sessionId, msg, 'system');
+    }
+  });
+
+  socket.on('message:new', ({ sessionId, sender, content, sentAt }) => {
+    if (sender === 'client') {
+      addMsgToSession(sessionId, content, 'client', new Date(sentAt));
+      if (sessionId !== activeSession) showUnread(sessionId);
+      updateQueuePreview(sessionId, content);
+    }
+  });
+
+  socket.on('message:unread', ({ sessionId, content }) => {
+    if (sessionId !== activeSession) showUnread(sessionId);
+    updateQueuePreview(sessionId, content);
+  });
+
+  socket.on('typing:start', ({ sender, sessionId }) => {
+    if (sender === 'client') showTypingInSession(sessionId);
+  });
+  socket.on('typing:stop', ({ sender, sessionId }) => {
+    if (sender === 'client') removeTypingInSession(sessionId);
+  });
+
+  socket.on('session:ended', ({ sessionId, totalCents }) => {
+    const s = sessions.get(sessionId);
+    if (s) {
+      stopTimer(sessionId);
+      sessions.delete(sessionId);
+      removeSessionUI(sessionId);
+      loadEarnings();
+      alert(`Session with ${s.name} ended. Charged: $${(totalCents/100).toFixed(2)}`);
+    }
+  });
+
+  socket.on('payment:failed', ({ sessionId }) => {
+    document.getElementById('paymentFailed').style.display = 'block';
+  });
+}
+
+// ── Session management ────────────────────────────────────
+function addSession(sessionId, data) {
+  if (sessions.has(sessionId)) return;
+  const s = {
+    sessionId,
+    name: data.name || data.client_name || 'Client',
+    topic: data.topic || '',
+    startedAt: data.startedAt ? new Date(data.startedAt) : new Date(),
+    secs: 0, earned: 0,
+    messages: []
+  };
+  sessions.set(sessionId, s);
+
+  addQueueItem(sessionId, s);
+  addTab(sessionId, s);
+  addChatWindow(sessionId, s);
+  startTimer(sessionId);
+
+  updateCounts();
+  if (!activeSession) selectSession(sessionId);
+}
+
+function addQueueItem(sessionId, s) {
+  const empty = document.getElementById('emptyQueue');
+  if (empty) empty.remove();
+
+  const ql = document.getElementById('queueList');
+  const div = document.createElement('div');
+  div.className = 'queue-item';
+  div.id = 'qi-' + sessionId;
+  div.onclick = () => selectSession(sessionId);
+  div.innerHTML = `
+    <div class="queue-top">
+      <span class="q-name">${esc(s.name)}</span>
+      <span class="q-badge live">● Live</span>
+    </div>
+    <div class="q-preview" id="qp-${sessionId}">${esc(s.topic || 'Waiting for message...')}</div>
+    <div class="q-meta">
+      <span class="q-timer" id="qt-${sessionId}">0:00</span>
+      <span class="q-earnings" id="qe-${sessionId}">$0.00</span>
+    </div>`;
+  ql.appendChild(div);
+}
+
+function addTab(sessionId, s) {
+  const tabs = document.getElementById('chatTabs');
+  const div = document.createElement('div');
+  div.className = 'chat-tab';
+  div.id = 'tab-' + sessionId;
+  div.onclick = () => selectSession(sessionId);
+  div.innerHTML = `<span class="tab-dot"></span> ${esc(s.name)} <span class="tab-unread" id="tu-${sessionId}" style="display:none;background:var(--blue);color:#fff;font-size:0.65rem;padding:1px 6px;border-radius:50px">1</span>`;
+  tabs.appendChild(div);
+}
+
+function addChatWindow(sessionId, s) {
+  const container = document.getElementById('chatWindows');
+  const ns = document.getElementById('noSession');
+  if (ns) ns.style.display = 'none';
+
+  const div = document.createElement('div');
+  div.className = 'chat-window';
+  div.id = 'cw-' + sessionId;
+  div.style.display = 'none';
+  div.style.flexDirection = 'column';
+  div.style.flex = '1';
+  div.style.overflow = 'hidden';
+  const initials = s.name.substring(0,2).toUpperCase();
+  div.innerHTML = `
+    <div class="chat-client-bar">
+      <div class="client-info">
+        <div class="client-avatar">${initials}</div>
+        <div>
+          <div class="client-name">${esc(s.name)}</div>
+          <div class="client-sub">${esc(s.topic || 'Live session')} · $1.50/min</div>
+        </div>
+      </div>
+      <div class="session-stats">
+        <div class="stat-box"><div class="stat-label">Time</div><div class="stat-val" id="timer-${sessionId}">0:00</div></div>
+        <div class="stat-box"><div class="stat-label">Earned</div><div class="stat-val money" id="earned-${sessionId}">$0.00</div></div>
+      </div>
+    </div>
+    <div class="messages" id="msgs-${sessionId}"></div>
+    <div class="quick-replies">
+      <button class="qr-btn" onclick="useQR('${sessionId}','Take that with your largest meal for best results.')">💊 Take with food</button>
+      <button class="qr-btn" onclick="useQR('${sessionId}','Call your doctor if you notice any unusual symptoms or have concerns.')">📞 Call provider if...</button>
+      <button class="qr-btn" onclick="useQR('${sessionId}','Great question — let me explain that in plain language.')">✅ Great question</button>
+      <button class="qr-btn" onclick="sendSummary('${sessionId}')">📋 Send summary</button>
+    </div>
+    <div class="compose-bar">
+      <textarea class="compose-input" id="input-${sessionId}" placeholder="Type your response to ${esc(s.name)}..." rows="1"
+        onkeydown="handleKey(event,'${sessionId}')" oninput="handleTyping(this,'${sessionId}')"></textarea>
+      <button class="send-btn" onclick="sendMsg('${sessionId}')">➤</button>
+    </div>`;
+  container.appendChild(div);
+}
+
+function selectSession(sessionId) {
+  activeSession = sessionId;
+  document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.chat-tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.chat-window').forEach(el => el.style.display = 'none');
+
+  const qi = document.getElementById('qi-' + sessionId);
+  if (qi) qi.classList.add('active');
+  const tab = document.getElementById('tab-' + sessionId);
+  if (tab) tab.classList.add('active');
+  const cw = document.getElementById('cw-' + sessionId);
+  if (cw) { cw.style.display = 'flex'; }
+
+  // Clear unread
+  const tu = document.getElementById('tu-' + sessionId);
+  if (tu) tu.style.display = 'none';
+
+  // Load notes
+  document.getElementById('sessionNotes').value = '';
+}
+
+function removeSessionUI(sessionId) {
+  ['qi-','tab-','cw-'].forEach(prefix => {
+    const el = document.getElementById(prefix + sessionId);
+    if (el) el.remove();
+  });
+  stopTimer(sessionId);
+  if (activeSession === sessionId) {
+    activeSession = null;
+    document.getElementById('noSession').style.display = 'flex';
+  }
+  updateCounts();
+}
+
+// ── Timers ────────────────────────────────────────────────
+function startTimer(sessionId) {
+  const interval = setInterval(() => {
+    const s = sessions.get(sessionId);
+    if (!s) { clearInterval(interval); return; }
+    s.secs++;
+    s.earned = (s.secs / 60) * RATE_CPM;
+    const m = Math.floor(s.secs/60), sec = s.secs % 60;
+    const tStr = m + ':' + String(sec).padStart(2,'0');
+    const eStr = '$' + s.earned.toFixed(2);
+    const te = document.getElementById('timer-' + sessionId);
+    const ee = document.getElementById('earned-' + sessionId);
+    const qt = document.getElementById('qt-' + sessionId);
+    const qe = document.getElementById('qe-' + sessionId);
+    if (te) te.textContent = tStr;
+    if (ee) ee.textContent = eStr;
+    if (qt) qt.textContent = tStr;
+    if (qe) qe.textContent = eStr;
+
+    // Update running total
+    let total = 0;
+    sessions.forEach(sess => total += sess.earned);
+    document.getElementById('totalEarned').textContent = '$' + total.toFixed(2);
+    document.getElementById('todayEarn').textContent = '$' + total.toFixed(2);
+  }, 1000);
+  timers.set(sessionId, interval);
+}
+
+function stopTimer(sessionId) {
+  clearInterval(timers.get(sessionId));
+  timers.delete(sessionId);
+}
+
+// ── Messaging ─────────────────────────────────────────────
+function sendMsg(sessionId) {
+  const input = document.getElementById('input-' + sessionId);
+  const text  = input.value.trim();
+  if (!text) return;
+  addMsgToSession(sessionId, text, 'rn', new Date());
+  socket.emit('message:send', { sessionId, content: text, sender: 'nurse' });
+  socket.emit('typing:stop', { sessionId, sender: 'nurse' });
+  input.value = '';
+  input.style.height = '';
+}
+
+function addMsgToSession(sessionId, text, who, date) {
+  const msgs = document.getElementById('msgs-' + sessionId);
+  if (!msgs) return;
+  const s = sessions.get(sessionId);
+  const initials = who === 'rn' ? 'RN' : (s ? s.name.substring(0,2).toUpperCase() : 'CL');
+  const now = (date || new Date()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if (who === 'system') {
+    const p = document.createElement('p');
+    p.style.cssText = 'text-align:center;font-size:0.75rem;color:var(--text-muted);padding:4px 0';
+    p.textContent = text;
+    msgs.appendChild(p);
+  } else {
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.innerHTML = `<div class="msg-avatar">${initials}</div><div class="msg-inner"><div class="msg-bubble">${esc(text)}</div><div class="msg-time">${now}</div></div>`;
+    msgs.appendChild(div);
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleKey(e, sessionId) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(sessionId); }
+}
+
+function handleTyping(el, sessionId) {
+  el.style.height = '';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  socket.emit('typing:start', { sessionId, sender: 'nurse' });
+  clearTimeout(el._typingTimeout);
+  el._typingTimeout = setTimeout(() => socket.emit('typing:stop', { sessionId, sender: 'nurse' }), 1500);
+}
+
+function useQR(sessionId, text) {
+  const input = document.getElementById('input-' + sessionId);
+  if (input) { input.value = text; input.focus(); }
+}
+
+function showTypingInSession(sessionId) {
+  const msgs = document.getElementById('msgs-' + sessionId);
+  if (!msgs || document.getElementById('typing-' + sessionId)) return;
+  const s = sessions.get(sessionId);
+  const initials = s ? s.name.substring(0,2).toUpperCase() : 'CL';
+  const div = document.createElement('div');
+  div.className = 'msg client'; div.id = 'typing-' + sessionId;
+  div.innerHTML = `<div class="msg-avatar">${initials}</div><div class="msg-inner"><div class="msg-bubble"><div class="dots"><span></span><span></span><span></span></div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTypingInSession(sessionId) {
+  const t = document.getElementById('typing-' + sessionId);
+  if (t) t.remove();
+}
+
+function showUnread(sessionId) {
+  const tu = document.getElementById('tu-' + sessionId);
+  if (tu) tu.style.display = 'inline';
+}
+
+function updateQueuePreview(sessionId, content) {
+  const el = document.getElementById('qp-' + sessionId);
+  if (el) el.textContent = content.substring(0, 60);
+}
+
+// ── Summary ───────────────────────────────────────────────
+function sendSummary(sessionId) {
+  const sid = sessionId || activeSession;
+  if (!sid) return;
+  const s = sessions.get(sid);
+  const name = s ? s.name : 'there';
+  const text = `Here's a summary of what we covered today:\n\n• [Key point 1]\n• [Key point 2]\n• [Key point 3]\n\nQuestions to bring to your next provider visit:\n1. [Question 1]\n2. [Question 2]\n\nDon't hesitate to reach out if anything comes up. Take care, ${name}!`;
+  addMsgToSession(sid, text, 'rn', new Date());
+  socket.emit('nurse:send-summary', { sessionId: sid, summary: text });
+}
+
+// ── Notes ─────────────────────────────────────────────────
+function saveNote() {
+  if (!activeSession) return;
+  const content = document.getElementById('sessionNotes').value;
+  fetch(`/api/session/${activeSession}/note`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-nurse-token': nursePassword },
+    body: JSON.stringify({ content })
+  }).catch(console.error);
+}
+
+// ── Earnings ──────────────────────────────────────────────
+function loadEarnings() {
+  fetch('/api/earnings', { headers: { 'x-nurse-token': nursePassword } })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('statCompleted').textContent = data.today_sessions || 0;
+      const todayCents = parseInt(data.today_cents || 0);
+      document.getElementById('todayEarn').textContent = '$' + (todayCents/100).toFixed(2);
+    }).catch(console.error);
+}
+
+// ── Status toggle ─────────────────────────────────────────
+function toggleStatus() {
+  isOnline = !isOnline;
+  const pill  = document.getElementById('statusPill');
+  const label = document.getElementById('statusLabel');
+  pill.className = 'status-pill ' + (isOnline ? 'online' : 'offline');
+  label.textContent = isOnline ? 'Available' : 'Away';
+  socket.emit('nurse:status', { status: isOnline ? 'online' : 'away' });
+}
+
+function updateCounts() {
+  const count = sessions.size;
+  document.getElementById('queueCount').textContent = count;
+  document.getElementById('activeCount').textContent = count;
+  document.getElementById('statActive').textContent  = count;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

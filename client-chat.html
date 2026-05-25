@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat with an RN — Ask an RN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+  :root {
+    --blue:#4A90B8;--blue-light:#EAF4F9;--blue-mid:#C8E4F0;
+    --sage:#7AAF8C;--sage-light:#EDF5EF;--sage-mid:#C2DEC9;
+    --cream:#FAF7F2;--sand:#F0EBE1;
+    --text-dark:#2A2F2B;--text-mid:#4A5250;--text-muted:#7A8480;
+    --border:#E2DDD6;--white:#FFFFFF;
+    --green:#4CAF7A;--red:#E05C5C;
+    --font-display:'DM Serif Display',Georgia,serif;
+    --font-body:'DM Sans',system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:var(--cream);color:var(--text-dark);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+  nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:60px}
+  .nav-logo{font-family:var(--font-display);font-size:1.2rem;color:var(--text-dark);text-decoration:none;display:flex;align-items:center;gap:8px}
+  .nav-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--sage)}
+  .nav-back{font-size:0.85rem;color:var(--text-muted);text-decoration:none;transition:color 0.2s}
+  .nav-back:hover{color:var(--blue)}
+  .chat-hero{background:var(--white);border-bottom:1px solid var(--border);padding:28px 5%;text-align:center}
+  .online-badge{display:inline-flex;align-items:center;gap:7px;background:var(--sage-light);color:#3d6b4a;font-size:0.78rem;font-weight:600;padding:5px 14px;border-radius:50px;border:1px solid var(--sage-mid);margin-bottom:12px}
+  .online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+  .offline-dot{width:7px;height:7px;border-radius:50%;background:#ccc}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+  .chat-hero h1{font-family:var(--font-display);font-size:1.6rem;font-weight:400;margin-bottom:6px}
+  .chat-hero p{font-size:0.9rem;color:var(--text-muted);max-width:440px;margin:0 auto}
+  .rate-chip{display:inline-block;margin-top:10px;background:var(--blue-light);color:#1a5a7a;font-size:0.8rem;font-weight:600;padding:5px 14px;border-radius:50px;border:1px solid var(--blue-mid)}
+  .disclaimer-bar{background:#fff8ee;border-bottom:1px solid #fde4a0;padding:10px 5%;text-align:center;font-size:0.78rem;color:#7a5a20;line-height:1.5}
+  .gate-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 5%}
+  .gate-card{background:var(--white);border-radius:20px;padding:40px;border:1px solid var(--border);max-width:520px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,0.07)}
+  .gate-card h2{font-family:var(--font-display);font-size:1.5rem;margin-bottom:6px}
+  .gate-card .sub{font-size:0.9rem;color:var(--text-muted);margin-bottom:28px}
+  .form-row{margin-bottom:16px}
+  .form-row label{display:block;font-size:0.8rem;font-weight:600;color:var(--text-mid);margin-bottom:6px}
+  .form-row input,.form-row textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--font-body);font-size:0.9rem;color:var(--text-dark);background:var(--cream);transition:border-color 0.2s}
+  .form-row input:focus,.form-row textarea:focus{outline:none;border-color:var(--blue);background:var(--white)}
+  .form-row textarea{resize:vertical;min-height:80px;line-height:1.5}
+  #stripe-card-element{padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--cream)}
+  #card-errors{color:var(--red);font-size:0.82rem;margin-top:6px;min-height:18px}
+  .billing-box{background:var(--cream);border-radius:12px;padding:16px 18px;border:1px solid var(--border);margin:20px 0}
+  .billing-box h4{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px}
+  .billing-row{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;color:var(--text-mid)}
+  .billing-row strong{color:var(--text-dark);font-weight:600}
+  .billing-divider{border:none;border-top:1px solid var(--border);margin:10px 0}
+  .stripe-note{display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--text-muted);margin-top:12px}
+  .consent-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px}
+  .consent-row input[type=checkbox]{margin-top:3px;flex-shrink:0;width:16px;height:16px;accent-color:var(--sage)}
+  .consent-row label{font-size:0.8rem;color:var(--text-muted);line-height:1.5}
+  .consent-row label a{color:var(--blue);text-decoration:none}
+  .btn-start{width:100%;background:var(--sage);color:#fff;border:none;border-radius:12px;padding:15px;font-family:var(--font-body);font-size:1rem;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s}
+  .btn-start:hover:not(:disabled){opacity:0.88;transform:translateY(-1px)}
+  .btn-start:disabled{opacity:0.5;cursor:not-allowed}
+  .error-banner{background:#fff0f0;border:1px solid #ffd5d5;border-radius:10px;padding:12px 16px;color:var(--red);font-size:0.85rem;margin-bottom:16px;display:none}
+  .chat-ui{flex:1;display:flex;flex-direction:column;max-width:780px;width:100%;margin:0 auto;padding:0 0 24px}
+  .session-bar{background:var(--white);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .session-left{display:flex;align-items:center;gap:12px}
+  .rn-avatar{width:40px;height:40px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1rem;font-style:italic}
+  .rn-name{font-weight:600;font-size:0.92rem}
+  .rn-status{font-size:0.75rem;color:var(--green);font-weight:500}
+  .session-right{display:flex;align-items:center;gap:20px}
+  .live-counter{text-align:right}
+  .counter-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600}
+  .counter-val{font-size:1.05rem;font-weight:700;color:var(--text-dark);font-variant-numeric:tabular-nums}
+  .counter-val.money{color:var(--red)}
+  .btn-end-client{background:#fff0f0;color:var(--red);border:1.5px solid #ffd5d5;border-radius:8px;padding:8px 16px;font-size:0.8rem;font-weight:700;cursor:pointer;transition:all 0.15s}
+  .btn-end-client:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .messages-client{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;min-height:360px;max-height:480px}
+  .cmsg{display:flex;gap:10px;max-width:82%}
+  .cmsg.me{flex-direction:row-reverse;align-self:flex-end}
+  .cmsg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;margin-top:2px}
+  .cmsg.rn .cmsg-avatar{background:var(--sage);color:#fff;font-family:var(--font-display);font-style:italic}
+  .cmsg.me .cmsg-avatar{background:var(--blue-light);color:var(--blue)}
+  .cmsg-inner{display:flex;flex-direction:column}
+  .cmsg-bubble{padding:11px 15px;border-radius:18px;font-size:0.88rem;line-height:1.6;white-space:pre-wrap}
+  .cmsg.rn .cmsg-bubble{background:var(--white);border:1px solid var(--border);color:var(--text-dark);border-top-left-radius:4px}
+  .cmsg.me .cmsg-bubble{background:var(--blue);color:#fff;border-top-right-radius:4px}
+  .cmsg-time{font-size:0.68rem;color:var(--text-muted);margin-top:4px}
+  .cmsg.me .cmsg-time{text-align:right}
+  .dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text-muted);margin:0 1px;animation:td 1.2s infinite}
+  .dots span:nth-child(2){animation-delay:0.2s}.dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes td{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-4px);opacity:1}}
+  .suggest-row{padding:0 24px 12px;display:flex;gap:8px;flex-wrap:wrap}
+  .suggest-chip{background:var(--white);border:1px solid var(--border);border-radius:50px;padding:7px 14px;font-size:0.8rem;color:var(--text-mid);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+  .suggest-chip:hover{background:var(--blue-light);border-color:var(--blue-mid);color:var(--blue)}
+  .client-compose{background:var(--white);border-top:1px solid var(--border);padding:14px 20px;display:flex;align-items:flex-end;gap:10px}
+  .client-input{flex:1;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-family:var(--font-body);font-size:0.88rem;color:var(--text-dark);resize:none;background:var(--cream);transition:border-color 0.2s;line-height:1.5;min-height:44px;max-height:120px;overflow-y:auto}
+  .client-input:focus{outline:none;border-color:var(--blue);background:var(--white)}
+  .client-input::placeholder{color:var(--text-muted)}
+  .client-send{width:44px;height:44px;border-radius:12px;background:var(--blue);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;transition:opacity 0.2s}
+  .client-send:hover{opacity:0.85}
+  .end-screen{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 5%}
+  .end-card{background:var(--white);border-radius:20px;padding:44px;border:1px solid var(--border);max-width:480px;width:100%;text-align:center}
+  .end-icon{font-size:2.5rem;margin-bottom:16px}
+  .end-card h2{font-family:var(--font-display);font-size:1.6rem;margin-bottom:8px}
+  .end-card p{color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;line-height:1.6}
+  .end-total{font-family:var(--font-display);font-size:2.4rem;color:var(--text-dark);margin-bottom:4px}
+  .end-sub{font-size:0.82rem;color:var(--text-muted);margin-bottom:28px}
+  .btn-rebook{display:inline-block;background:var(--sage);color:#fff;padding:13px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:0.9rem;cursor:pointer;border:none;transition:opacity 0.2s}
+  .btn-rebook:hover{opacity:0.85}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo"><span class="dot"></span>Ask an RN</a>
+  <a href="/" class="nav-back">← Back to site</a>
+</nav>
+
+<div class="chat-hero">
+  <div class="online-badge" id="availBadge">
+    <span class="online-dot" id="availDot"></span>
+    <span id="availText">Checking availability...</span>
+  </div>
+  <h1>Chat with an RN</h1>
+  <p>Ask your health questions in real time. Plain English answers from a licensed Registered Nurse.</p>
+  <span class="rate-chip">$1.50 / minute · Billed at session end · Cancel anytime</span>
+</div>
+
+<div class="disclaimer-bar">
+  <strong>Reminder:</strong> This service is for health education and care organization only. Ask an RN does not diagnose, prescribe, or replace your healthcare provider. <strong>For emergencies, call 911.</strong>
+</div>
+
+<!-- GATE -->
+<div class="gate-wrap" id="gateScreen">
+  <div class="gate-card">
+    <h2>Start your session</h2>
+    <p class="sub">Billed at $1.50/min, charged at the end. You control when to stop.</p>
+    <div class="error-banner" id="errorBanner"></div>
+    <div class="form-row">
+      <label>Your first name</label>
+      <input type="text" id="clientName" placeholder="e.g. Sandra" oninput="checkReady()" />
+    </div>
+    <div class="form-row">
+      <label>Email (for session receipt)</label>
+      <input type="email" id="clientEmail" placeholder="you@email.com" oninput="checkReady()" />
+    </div>
+    <div class="form-row">
+      <label>What's your main question today?</label>
+      <textarea id="clientTopic" placeholder="e.g. I was just diagnosed with Type 2 diabetes and have questions about my medications..."></textarea>
+    </div>
+    <div class="billing-box">
+      <h4>How billing works</h4>
+      <div class="billing-row"><span>Rate</span><strong>$1.50 / minute</strong></div>
+      <div class="billing-row"><span>Minimum charge</span><strong>$7.50 (5 min)</strong></div>
+      <div class="billing-row"><span>Billed</span><strong>At end of session</strong></div>
+      <hr class="billing-divider">
+      <div class="stripe-note">🔒 Payments secured by Stripe. Your card info never touches our servers.</div>
+    </div>
+    <div class="form-row">
+      <label>Card details</label>
+      <div id="stripe-card-element"></div>
+      <div id="card-errors"></div>
+    </div>
+    <div class="consent-row">
+      <input type="checkbox" id="consent" onchange="checkReady()" />
+      <label for="consent">I understand Ask an RN does not diagnose, prescribe, or replace my healthcare provider. This is a health education and care organization service only. I agree to the <a href="/terms">Terms of Service</a> and <a href="/disclaimer">Disclaimer</a>.</label>
+    </div>
+    <button class="btn-start" id="startBtn" disabled onclick="startSession()">
+      Start Chat — $1.50/min
+    </button>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-ui" id="chatScreen" style="display:none">
+  <div class="session-bar">
+    <div class="session-left">
+      <div class="rn-avatar">RN</div>
+      <div>
+        <div class="rn-name">Your Registered Nurse</div>
+        <div class="rn-status" id="rnStatus">● Online · Ready</div>
+      </div>
+    </div>
+    <div class="session-right">
+      <div class="live-counter">
+        <div class="counter-label">Session time</div>
+        <div class="counter-val" id="clientTimer">0:00</div>
+      </div>
+      <div class="live-counter">
+        <div class="counter-label">Running total</div>
+        <div class="counter-val money" id="clientEarned">$0.00</div>
+      </div>
+      <button class="btn-end-client" onclick="endSession()">End &amp; Pay</button>
+    </div>
+  </div>
+  <div class="messages-client" id="clientMsgs"></div>
+  <div class="suggest-row" id="suggestRow">
+    <button class="suggest-chip" onclick="useChip(this)">Can you explain that more simply?</button>
+    <button class="suggest-chip" onclick="useChip(this)">What questions should I ask my doctor?</button>
+    <button class="suggest-chip" onclick="useChip(this)">Is this something to worry about?</button>
+    <button class="suggest-chip" onclick="useChip(this)">What should I watch for at home?</button>
+  </div>
+  <div class="client-compose">
+    <textarea class="client-input" id="clientInput" placeholder="Type your question..." rows="1"
+      onkeydown="handleKey(event)" oninput="handleTyping(this)"></textarea>
+    <button class="client-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="end-screen" id="endScreen" style="display:none">
+  <div class="end-card">
+    <div class="end-icon">✅</div>
+    <h2>Session complete</h2>
+    <p>Thank you for chatting with Ask an RN. A receipt has been sent to your email.</p>
+    <div class="end-total" id="endTotal">$0.00</div>
+    <div class="end-sub" id="endSub">0 minutes</div>
+    <button class="btn-rebook" onclick="location.reload()">Book another session</button>
+  </div>
+</div>
+
+<script>
+const RATE_CPM = 1.50;
+let socket, stripe, cardElement;
+let sessionId = null;
+let sessionSecs = 0;
+let timerInterval = null;
+let typingTimeout = null;
+let isTyping = false;
+let clientName = '';
+let paymentMethodId = null;
+
+// ── Init Stripe ───────────────────────────────────────────
+async function initStripe(publishableKey) {
+  stripe = Stripe(publishableKey);
+  const elements = stripe.elements();
+  cardElement = elements.create('card', {
+    style: {
+      base: { fontFamily: 'DM Sans, sans-serif', fontSize: '15px', color: '#2A2F2B' },
+      invalid: { color: '#E05C5C' }
+    }
+  });
+  cardElement.mount('#stripe-card-element');
+  cardElement.on('change', e => {
+    document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+    checkReady();
+  });
+}
+
+// ── Fetch publishable key + init ──────────────────────────
+fetch('/api/session/prepare', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({name:'_probe',email:'_probe@x.com'}) })
+  .then(r => r.json())
+  .then(data => {
+    if (data.publishableKey) initStripe(data.publishableKey);
+  })
+  .catch(() => initStripe('pk_test_placeholder'));
+
+// ── Nurse availability via socket ─────────────────────────
+socket = io({ path: '/socket.io' });
+socket.on('nurse:status-update', ({ status }) => {
+  const dot = document.getElementById('availDot');
+  const text = document.getElementById('availText');
+  const badge = document.getElementById('availBadge');
+  if (status === 'online') {
+    dot.className = 'online-dot';
+    text.textContent = 'Your RN is available now';
+    badge.style.background = 'var(--sage-light)';
+  } else {
+    dot.className = 'offline-dot';
+    text.textContent = 'RN is away — check back soon';
+    badge.style.background = '#f5f5f5';
+  }
+});
+setTimeout(() => {
+  document.getElementById('availText').textContent = 'Your RN is available now';
+  document.getElementById('availDot').className = 'online-dot';
+}, 800);
+
+socket.on('message:new', ({ sender, content, sentAt }) => {
+  if (sender === 'nurse') {
+    removeTyping();
+    addMsg(content, 'rn', new Date(sentAt));
+    document.getElementById('suggestRow').style.display = 'flex';
+  }
+});
+
+socket.on('typing:start', ({ sender }) => {
+  if (sender === 'nurse') showTyping();
+});
+socket.on('typing:stop', ({ sender }) => {
+  if (sender === 'nurse') removeTyping();
+});
+
+socket.on('session:error', ({ message }) => showError(message));
+
+// ── Form validation ───────────────────────────────────────
+function checkReady() {
+  const name  = document.getElementById('clientName').value.trim();
+  const email = document.getElementById('clientEmail').value.trim();
+  const ok    = document.getElementById('consent').checked;
+  document.getElementById('startBtn').disabled = !(name && email && ok);
+}
+
+// ── Start session ─────────────────────────────────────────
+async function startSession() {
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Setting up...';
+  hideError();
+
+  clientName = document.getElementById('clientName').value.trim();
+  const email = document.getElementById('clientEmail').value.trim();
+  const topic = document.getElementById('clientTopic').value.trim();
+
+  try {
+    // 1. Prepare session on server — get SetupIntent client secret
+    const prepRes = await fetch('/api/session/prepare', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name: clientName, email, topic })
+    });
+    const prep = await prepRes.json();
+    if (!prepRes.ok) throw new Error(prep.error || 'Server error');
+
+    sessionId = prep.sessionId;
+
+    // 2. Confirm card with Stripe
+    const { setupIntent, error } = await stripe.confirmCardSetup(prep.clientSecret, {
+      payment_method: { card: cardElement, billing_details: { name: clientName, email } }
+    });
+    if (error) throw new Error(error.message);
+    paymentMethodId = setupIntent.payment_method;
+
+    // 3. Tell server to start session
+    await fetch('/api/session/start', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ sessionId, paymentMethodId })
+    });
+
+    // 4. Join socket room
+    socket.emit('client:join', { sessionId, name: clientName });
+
+    // 5. Show chat UI
+    document.getElementById('gateScreen').style.display = 'none';
+    document.getElementById('chatScreen').style.display = 'flex';
+
+    // 6. Welcome message
+    addMsg(`Hi ${clientName}! I'm your RN today. I can see you have a question about "${topic || 'your health'}" — I'm here and ready to help. What's on your mind?`, 'rn', new Date());
+
+    // 7. Start timer
+    timerInterval = setInterval(tickTimer, 1000);
+
+  } catch (err) {
+    showError(err.message);
+    btn.disabled = false;
+    btn.textContent = 'Start Chat — $1.50/min';
+  }
+}
+
+// ── Timer ─────────────────────────────────────────────────
+function tickTimer() {
+  sessionSecs++;
+  const m = Math.floor(sessionSecs / 60), s = sessionSecs % 60;
+  document.getElementById('clientTimer').textContent = m + ':' + String(s).padStart(2,'0');
+  document.getElementById('clientEarned').textContent = '$' + ((sessionSecs / 60) * RATE_CPM).toFixed(2);
+}
+
+// ── Send message ──────────────────────────────────────────
+function sendMessage() {
+  const input = document.getElementById('clientInput');
+  const text  = input.value.trim();
+  if (!text || !sessionId) return;
+  addMsg(text, 'me', new Date());
+  socket.emit('message:send', { sessionId, content: text, sender: 'client' });
+  socket.emit('typing:stop', { sessionId, sender: 'client' });
+  isTyping = false;
+  input.value = '';
+  input.style.height = '';
+  document.getElementById('suggestRow').style.display = 'none';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function handleTyping(el) {
+  el.style.height = '';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  if (!isTyping) {
+    isTyping = true;
+    socket.emit('typing:start', { sessionId, sender: 'client' });
+  }
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    isTyping = false;
+    socket.emit('typing:stop', { sessionId, sender: 'client' });
+  }, 1500);
+}
+
+function useChip(btn) {
+  document.getElementById('clientInput').value = btn.textContent;
+  document.getElementById('clientInput').focus();
+  document.getElementById('suggestRow').style.display = 'none';
+}
+
+// ── Messages ──────────────────────────────────────────────
+function nowStr(d) {
+  return (d || new Date()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+
+function addMsg(text, who, date) {
+  const msgs = document.getElementById('clientMsgs');
+  const initials = who === 'rn' ? 'RN' : clientName.substring(0,2).toUpperCase();
+  const div = document.createElement('div');
+  div.className = 'cmsg ' + who;
+  div.innerHTML = `<div class="cmsg-avatar">${initials}</div><div class="cmsg-inner"><div class="cmsg-bubble">${escHtml(text)}</div><div class="cmsg-time">${nowStr(date)}</div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function showTyping() {
+  if (document.getElementById('typingIndicator')) return;
+  const msgs = document.getElementById('clientMsgs');
+  const div = document.createElement('div');
+  div.className = 'cmsg rn'; div.id = 'typingIndicator';
+  div.innerHTML = `<div class="cmsg-avatar">RN</div><div class="cmsg-inner"><div class="cmsg-bubble"><div class="dots"><span></span><span></span><span></span></div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+// ── End session ───────────────────────────────────────────
+async function endSession() {
+  if (!confirm('End session and pay for time used?')) return;
+  clearInterval(timerInterval);
+
+  try {
+    const res = await fetch('/api/session/end', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ sessionId })
+    });
+    const data = await res.json();
+    const total = (data.totalCents / 100).toFixed(2);
+    const mins  = Math.ceil(data.durationSecs / 60);
+    document.getElementById('chatScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'flex';
+    document.getElementById('endTotal').textContent = '$' + total;
+    document.getElementById('endSub').textContent = mins + ' minute' + (mins !== 1 ? 's' : '') + ' · Receipt sent to your email';
+  } catch (err) {
+    alert('Error ending session. Please try again or contact us.');
+  }
+}
+
+// ── Error helpers ─────────────────────────────────────────
+function showError(msg) {
+  const b = document.getElementById('errorBanner');
+  b.textContent = msg;
+  b.style.display = 'block';
+}
+function hideError() {
+  document.getElementById('errorBanner').style.display = 'none';
+}
+</script>
+</body>
+</html>
